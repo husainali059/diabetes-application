@@ -1,0 +1,102 @@
+<div class="patients-page">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-users"></i>
+        Patients
+      </h1>
+      <button class="btn btn-primary" (click)="addNewPatient()">
+        <i class="fas fa-user-plus"></i>
+        Add Patient
+      </button>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input 
+          type="text" 
+          placeholder="Search patients by name, ID, or phone..."
+          [(ngModel)]="searchQuery"
+          (input)="onSearch()"
+          class="search-input">
+      </div>
+      
+      <div class="filter-group">
+        <label for="status">Status:</label>
+        <select 
+          id="status"
+          [(ngModel)]="selectedStatus"
+          (change)="onStatusChange()"
+          class="filter-select">
+          <option *ngFor="let status of statusOptions" [value]="status">
+            {{ status }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Patients Table -->
+    <div class="table-responsive patients-table-wrapper">
+      <table class="patients-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Gender</th>
+            <th>Contact</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let patient of patients$ | async">
+            <td class="name-cell">
+              <app-avatar
+                [firstName]="patient.user.firstName"
+                [lastName]="patient.user.lastName"
+                [size]="36"
+                class="patient-avatar">
+              </app-avatar>
+              <span class="patient-name">{{ patient.user.firstName }} {{ patient.user.lastName }}</span>
+            </td>
+            <td>{{ patient.user.gender }}</td>
+            <td>{{ patient.user.phoneNumber }}</td>
+            <td>{{ patient.user.email }}</td>
+            <td>
+              <span 
+                class="status-badge"
+                [class.active]="patient.user.isActive"
+                [class.inactive]="!patient.user.isActive">
+                {{ patient.user.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="action-buttons">
+              <button 
+                class="btn btn-primary btn-sm view-btn"
+                (click)="viewPatientProfile(patient.id)">
+                <i class="fas fa-eye"></i>
+                View
+              </button>
+              <button 
+                class="btn btn-secondary btn-sm edit-btn"
+                (click)="editPatient(patient.id)">
+                <i class="fas fa-edit"></i>
+                Edit
+              </button>
+              <button 
+                class="btn btn-info btn-sm schedule-btn"
+                (click)="scheduleAppointment(patient.id)">
+                <i class="fas fa-calendar-plus"></i>
+                Schedule
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String        @id @default(uuid())
+  email                 String?       @unique
+  password              String
+  phoneNumber           String
+  fullName             String
+  firstName            String
+  lastName             String
+  dateOfBirth          DateTime?
+  gender               String?
+  address              String?
+  isActive             Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  doctor               Doctor?
+  patient              Patient?
+}
+
+model Doctor {
+  id              String          @id @default(uuid())
+  userId          String          @unique
+  specialization  String
+  department      String?
+  experience      Int?
+  isAvailable     Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User            @relation(fields: [userId], references: [id])
+  appointments    Appointment[]
+}
+
+model Patient {
+  id                     String         @id @default(uuid())
+  userId                 String         @unique
+  hospitalNo             String         @unique @default(uuid())
+  emergencyContactName   String?
+  emergencyContactPhone  String?
+  bloodType             String?
+  allergies             String?        @db.Text
+  medicalHistory        String?        @db.Text
+  currentMedications    String?        @db.Text
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  user                  User           @relation(fields: [userId], references: [id])
+  appointments          Appointment[]
+}
+
+model Appointment {
+  id                String            @id @default(uuid())
+  date              DateTime
+  status            AppointmentStatus @default(SCHEDULED)
+  patientId         String
+  doctorId          String
+  duration          Int?
+  type              String?
+  notes             String?           @db.Text
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  soapNoteId        String?          @unique
+  patient           Patient           @relation(fields: [patientId], references: [id])
+  doctor            Doctor            @relation(fields: [doctorId], references: [id])
+  soapNote          SoapNote?
+}
+
+model SoapNote {
+  id              String      @id @default(uuid())
+  appointmentId   String      @unique
+  subjective      String?     @db.Text
+  objective       String?     @db.Text
+  assessment      String?     @db.Text
+  plan           String?     @db.Text
+  generatedPlan  String?     @db.Text
+  dialogMessages Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  appointment    Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}

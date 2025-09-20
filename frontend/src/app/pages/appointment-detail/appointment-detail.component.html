@@ -1,0 +1,143 @@
+<div class="appointment-detail-page">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="btn btn-outline" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+          Back to Appointments
+        </button>
+        <h1 class="page-title">
+          <i class="fas fa-calendar-alt"></i>
+          Appointment Details
+        </h1>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-secondary" (click)="editAppointment()">
+          <i class="fas fa-edit"></i>
+          Edit
+        </button>
+        <button class="btn btn-primary" (click)="startSoapNote()">
+          <i class="fas fa-notes-medical"></i>
+          SOAP Note
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content" *ngIf="appointment$ | async as appointment">
+    <div class="appointment-details">
+      <div class="status-section">
+        <span 
+          class="status-badge large"
+          [class]="'status-' + getStatusClass(appointment.status)">
+          {{ appointment.status | titlecase }}
+        </span>
+      </div>
+
+      <div class="details-grid">
+        <!-- Appointment Information -->
+        <div class="detail-card">
+          <h2 class="card-title">
+            <i class="fas fa-info-circle"></i>
+            Appointment Information
+          </h2>
+          <div class="card-content">
+            <div class="detail-row">
+              <span class="label">Date & Time:</span>
+              <span class="value">{{ formatDateTime(appointment.date) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Duration:</span>
+              <span class="value">{{ appointment.duration }} minutes</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Type:</span>
+              <span class="value">{{ appointment.type | titlecase }}</span>
+            </div>
+            <div class="detail-row" *ngIf="appointment.notes">
+              <span class="label">Notes:</span>
+              <span class="value">{{ appointment.notes }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Information -->
+        <div class="detail-card">
+          <h2 class="card-title">
+            <i class="fas fa-user"></i>
+            Patient Information
+          </h2>
+          <div class="card-content">
+            <div class="detail-row">
+              <span class="label">Patient ID:</span>
+              <span class="value">{{ appointment.patientId }}</span>
+            </div>
+            <!-- In a real app, we would load and display full patient details -->
+            <div class="detail-row">
+              <span class="label">Name:</span>
+              <span class="value">Patient {{ appointment.patientId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor Information -->
+        <div class="detail-card">
+          <h2 class="card-title">
+            <i class="fas fa-user-md"></i>
+            Doctor Information
+          </h2>
+          <div class="card-content">
+            <div class="detail-row">
+              <span class="label">Doctor ID:</span>
+              <span class="value">{{ appointment.doctorId }}</span>
+            </div>
+            <!-- In a real app, we would load and display full doctor details -->
+            <div class="detail-row">
+              <span class="label">Name:</span>
+              <span class="value">Doctor {{ appointment.doctorId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="detail-card full-width">
+          <h2 class="card-title">
+            <i class="fas fa-clock"></i>
+            Timeline
+          </h2>
+          <div class="card-content">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-marker created"></div>
+                <div class="timeline-content">
+                  <strong>Appointment Created</strong>
+                  <span class="timeline-date">{{ appointment.createdAt | date:'medium' }}</span>
+                </div>
+              </div>
+              <div class="timeline-item" *ngIf="appointment.updatedAt !== appointment.createdAt">
+                <div class="timeline-marker updated"></div>
+                <div class="timeline-content">
+                  <strong>Last Updated</strong>
+                  <span class="timeline-date">{{ appointment.updatedAt | date:'medium' }}</span>
+                </div>
+              </div>
+              <div class="timeline-item" *ngIf="appointment.status === 'COMPLETED'">
+                <div class="timeline-marker completed"></div>
+                <div class="timeline-content">
+                  <strong>Appointment Completed</strong>
+                  <span class="timeline-date">{{ appointment.updatedAt | date:'medium' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="!(appointment$ | async)">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Loading appointment details...</p>
+  </div>
+</div>

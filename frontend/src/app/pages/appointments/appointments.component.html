@@ -1,0 +1,162 @@
+<div class="appointments-page">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-calendar-alt"></i>
+        Appointments
+      </h1>
+      <button class="btn btn-primary" (click)="scheduleNewAppointment()">
+        <i class="fas fa-plus"></i>
+        Schedule Appointment
+      </button>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input 
+          type="text" 
+          placeholder="Search appointments by patient or doctor name..."
+          [(ngModel)]="searchQuery"
+          (input)="onSearch()"
+          class="search-input">
+      </div>
+      
+      <div class="filter-group">
+        <label for="date">Date:</label>
+        <input 
+          type="date"
+          id="date"
+          [(ngModel)]="selectedDate"
+          (change)="onDateChange()"
+          class="filter-input">
+      </div>
+      
+      <div class="filter-group">
+        <label for="status">Status:</label>
+        <select 
+          id="status"
+          [(ngModel)]="selectedStatus"
+          (change)="onStatusChange()"
+          class="filter-select">
+          <option *ngFor="let status of statusOptions" [value]="status">
+            {{ status === 'All' ? 'All' : status | titlecase }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Appointments List -->
+    <div class="appointments-list">
+      <div 
+        *ngFor="let appointment of appointments$ | async" 
+        class="appointment-card"
+        [class]="'status-' + getStatusClass(appointment.status)"
+        (click)="viewAppointmentDetails(appointment.id)">
+        
+        <div class="appointment-time">
+          <div class="time-display">
+                            <span class="time">{{ formatTime(appointment.date) }}</span>
+                <span class="date">{{ formatDate(appointment.date) }}</span>
+          </div>
+          <div class="duration">
+            {{ appointment.duration }} min
+          </div>
+        </div>
+        
+        <div class="appointment-details">
+          <div class="appointment-header">
+            <h3 class="appointment-title">
+              {{ appointment.type | titlecase }} Appointment
+            </h3>
+            <span 
+              class="status-badge"
+              [class]="'status-' + getStatusClass(appointment.status)">
+              {{ appointment.status | titlecase }}
+            </span>
+          </div>
+          
+          <div class="participants">
+            <div class="participant doctor">
+              <i class="fas fa-user-md"></i>
+              <div class="participant-info">
+                <span class="name">{{ appointment.doctorName }}</span>
+                <span class="detail">{{ appointment.doctorSpecialization }}</span>
+              </div>
+            </div>
+            
+            <div class="participant patient">
+              <i class="fas fa-user"></i>
+              <div class="participant-info">
+                <span class="name">{{ appointment.patientName }}</span>
+                <span class="detail">{{ appointment.patientAge }} years old</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="appointment-notes" *ngIf="appointment.notes">
+            <i class="fas fa-sticky-note"></i>
+            <span>{{ appointment.notes }}</span>
+          </div>
+        </div>
+        
+        <div class="appointment-actions">
+                        <div class="time-indicator" *ngIf="isToday(appointment.date)">
+                <i class="fas fa-clock"></i>
+                <span *ngIf="isUpcoming(appointment.date)">Upcoming</span>
+                <span *ngIf="!isUpcoming(appointment.date) && appointment.status !== 'COMPLETED'">Overdue</span>
+              </div>
+          
+          <div class="action-buttons">
+            <button 
+              *ngIf="appointment.status === 'SCHEDULED' || appointment.status === 'CONFIRMED'"
+              class="btn btn-success btn-sm"
+              (click)="$event.stopPropagation(); updateAppointmentStatus(appointment.id, 'IN_PROGRESS')">
+              <i class="fas fa-play"></i>
+              Start
+            </button>
+            
+            <button 
+              *ngIf="appointment.status === 'IN_PROGRESS'"
+              class="btn btn-primary btn-sm"
+              (click)="$event.stopPropagation(); updateAppointmentStatus(appointment.id, 'COMPLETED')">
+              <i class="fas fa-check"></i>
+              Complete
+            </button>
+            
+            <button 
+              *ngIf="appointment.status === 'SCHEDULED' || appointment.status === 'CONFIRMED'"
+              class="btn btn-warning btn-sm"
+              (click)="$event.stopPropagation(); updateAppointmentStatus(appointment.id, 'CANCELLED')">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+            
+            <button 
+              class="btn btn-outline btn-sm"
+              (click)="$event.stopPropagation(); viewAppointmentDetails(appointment.id)">
+              <i class="fas fa-eye"></i>
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div 
+      *ngIf="(appointments$ | async)?.length === 0" 
+      class="empty-state">
+      <i class="fas fa-calendar-times"></i>
+      <h3>No appointments found</h3>
+      <p>Try adjusting your filters or schedule a new appointment.</p>
+      <button class="btn btn-primary" (click)="scheduleNewAppointment()">
+        <i class="fas fa-plus"></i>
+        Schedule Appointment
+      </button>
+    </div>
+  </div>
+</div>
